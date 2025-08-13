@@ -1,103 +1,143 @@
-import Image from "next/image";
+"use client";
+
+import { useAlert } from "@/components/common/Alert/useAlert";
+import ClientFilters from "@/components/features/ClientFilters";
+import DataTable from "@/components/features/DataTable";
+import { Column } from "@/components/features/DataTable/DataTable";
+import NewClientModal from "@/components/features/NewClientModal";
+import UpdateClientModal from "@/components/features/UpdateClientModal";
+import useClients from "@/hooks/useClients";
+import { ClientOptionsDto, IClient } from "@/lib/interfaces/Iclient";
+import { deleteClient } from "@/lib/services/clientService";
+import { Button, Skeleton } from "@mui/material";
+import { useEffect, useState } from "react";
+
+const columns: Column<{ id: string; name: string; cnpj: string; sector: string; }>[] = [
+  { id: 'id', label: 'ID', numeric: false },
+  { id: 'name', label: 'Name', numeric: false },
+  { id: 'cnpj', label: 'CNPJ', numeric: false },
+  { id: 'sector', label: 'Sector', numeric: false },
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { showAlert } = useAlert();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+  const [newClientModalOpen, setNewClientModalOpen] = useState(false);
+  const [updateClientModalOpen, setUpdateClientModalOpen] = useState(false);
+
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedClient, setSelectedClient] = useState<IClient | null>(null);
+  
+  const { 
+    clients, 
+    loading, 
+    error, 
+    refresh, 
+    updateFilters, 
+    currentFilters 
+  } = useClients({
+    sort: 'name',
+    orderBy: 'asc',
+    limit: 50
+  });
+
+  const handleOpenNewClientModal = () => setNewClientModalOpen(true);
+  const handleCloseNewClientModal = () => setNewClientModalOpen(false);
+  const handleOpenUpdateClientModal = (client: IClient) => {
+    console.log('Editing client:', client);
+    setSelectedClient(client);
+    setUpdateClientModalOpen(true);
+  };
+  const handleCloseUpdateClientModal = () => setUpdateClientModalOpen(false);
+
+  const handleFiltersChange = (newFilters: Partial<ClientOptionsDto>) => {
+    console.log('Applying filters:', newFilters);
+    updateFilters(newFilters);
+  };
+
+  useEffect(() => {
+    console.log('Current filters:', currentFilters);
+    console.log('Clients count:', clients.length);
+  }, [currentFilters, clients.length]);
+
+  const handleDeleteSelected = async (ids: string[]) => {
+    try {
+      await Promise.all(ids.map(async (id) => {
+        await deleteClient(id);
+      }));
+      showAlert({
+        message: 'Cliente(s) excluído(s) com sucesso',
+        type: 'success',
+        duration: 5000,
+        autoHide: true,
+        position: 'top-right'
+      });
+      refresh();
+    } catch (error) {
+      console.error('Erro ao excluir clientes:', error);
+      showAlert({
+        message: 'Erro ao excluir clientes',
+        type: 'error',
+        duration: 5000,
+        autoHide: true,
+        position: 'top-right'
+      });
+    }
+  };
+
+  return (
+    <div className="font-sans flex flex-col min-h-screen p-4 sm:p-6 lg:p-8 gap-4">
+      <div className="mb-4 flex justify-end">
+        <Button onClick={handleOpenNewClientModal} variant="contained" color="primary">Novo Cliente</Button>
+      </div>
+
+      {showFilters && (
+        <ClientFilters 
+          onFiltersChange={handleFiltersChange}
+          currentFilters={currentFilters}
+        />
+      )}
+
+      <NewClientModal 
+        open={newClientModalOpen} 
+        handleClose={handleCloseNewClientModal} 
+        onSuccess={refresh}
+      />
+
+      <UpdateClientModal
+        open={updateClientModalOpen}
+        handleClose={handleCloseUpdateClientModal}
+        onSuccess={refresh}
+        client={selectedClient}
+      />
+
+      <div className="flex-1 w-full">
+        {loading ? (
+          <div className="flex justify-center items-center h-32">
+            <Skeleton variant="rectangular" width="100%" height="100%" animation="wave" />
+          </div>
+        ) : error ? (
+          <div className="flex justify-center items-center h-32 text-red-500">
+            <p>Erro ao carregar clientes</p>
+          </div>
+        ) : clients && clients.length > 0 ? (
+          <DataTable 
+            rows={clients} 
+            columns={columns} 
+            getRowId={(row) => row.id}
+            onDeleteSelected={handleDeleteSelected}
+            onRefresh={refresh}
+            onFilterClick={() => setShowFilters(!showFilters)}
+            onEditClick={(row) => {
+              handleOpenUpdateClientModal(row);
+            }}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        ) : (
+          <div className="flex justify-center items-center h-32 text-gray-500">
+            <p>Nenhum cliente encontrado</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
