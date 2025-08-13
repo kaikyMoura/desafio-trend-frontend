@@ -53,10 +53,19 @@ const useClients = (initialOptions?: ClientOptionsDto): {
     }
   }, []);
 
+  /**
+   * Refreshes the clients list.
+   * @returns {void}
+   */
   const refresh = useCallback(async () => {
     await fetchClients(currentFilters);
   }, [fetchClients, currentFilters]);
 
+  /**
+   * Updates the filters.
+   * @param {Partial<ClientOptionsDto>} newOptions - The new options.
+   * @returns {void}
+   */
   const updateFilters = useCallback((newOptions: Partial<ClientOptionsDto>) => {
     console.log('Current filters:', currentFilters);
     console.log('New options:', newOptions);
@@ -76,6 +85,7 @@ const useClients = (initialOptions?: ClientOptionsDto): {
             delete updated.where![key as keyof typeof updated.where];
           }
         });
+        // If there are no where filters, delete the where property
         if (Object.keys(updated.where).length === 0) {
           delete updated.where;
         }
@@ -85,7 +95,6 @@ const useClients = (initialOptions?: ClientOptionsDto): {
       return updated;
     });
     
-    // Fetch clients immediately when filters change
     const filtersToApply = {
       ...currentFilters,
       ...newOptions,

@@ -40,7 +40,7 @@ function ActiveFiltersChips({
 
     return (
         <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-                    <FilterIcon color="action" fontSize="small" />
+            <FilterIcon color="action" fontSize="small" />
             <span style={{ fontSize: "0.875rem", color: "rgba(0, 0, 0, 0.6)" }}>Filtros ativos:</span>
 
             {localFilters.search && localFilters.search.trim() !== "" && (
@@ -51,18 +51,18 @@ function ActiveFiltersChips({
                 const value = where[key as keyof ClientOptionsDto["where"]];
                 const hasValue = value && String(value).trim() !== "";
                 return hasValue ? (
-                        <Chip
+                    <Chip
                         key={key}
                         label={`${label}: "${value}"`}
-                            size="small"
-                            variant="outlined"
+                        size="small"
+                        variant="outlined"
                         onDelete={() => removeFilter(key as keyof ClientOptionsDto | keyof ClientOptionsDto["where"], true)}
                     />
                 ) : null;
             })}
 
             <Chip label={`${getActiveFiltersCount()} filtro(s)`} size="small" color="primary" variant="filled" />
-                </Box>
+        </Box>
     );
 }
 

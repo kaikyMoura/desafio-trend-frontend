@@ -6,7 +6,10 @@ import { z } from "zod";
  */
 export const updateClientSchema = z.object({
   name: z.string().min(1, "Nome é obrigatório").min(2, "Nome deve ter pelo menos 2 caracteres"),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  email: z.string().optional().refine((value) => {
+    if (!value) return true;
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }, { message: "O campo Email deve ser um email válido" }).optional().or(z.literal("")),
   phone: z.string().min(10, "Telefone deve ter pelo menos 10 dígitos").optional().or(z.literal("")),
   cnpj: z.string().min(14, "CNPJ deve ter 14 dígitos").max(14, "CNPJ deve ter 14 dígitos"),
   sector: z.string().min(1, "Setor é obrigatório").min(2, "Setor deve ter pelo menos 2 caracteres"),

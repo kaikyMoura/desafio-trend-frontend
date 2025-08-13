@@ -29,6 +29,7 @@ export const whereFilterFields: {
 /**
  * Default filters for the ClientFilters component.
  * @param {Partial<ClientOptionsDto>} DEFAULT_FILTERS - The default filters.
+ * @returns {Partial<ClientOptionsDto>} - The default filters.
  */
 export const DEFAULT_FILTERS: Partial<ClientOptionsDto> = {
     search: "",
@@ -42,6 +43,7 @@ export const DEFAULT_FILTERS: Partial<ClientOptionsDto> = {
  * Hook to manage localFilters, synchronization and formatting of filters.
  * @param {ClientOptionsDto} currentFilters - Current filter options.
  * @param {Function} onFiltersChange - Callback function to handle filter changes.
+ * @returns {Object} - The hook's return value.
  */
 export default function useClientFilters(
     currentFilters: ClientOptionsDto,
@@ -73,9 +75,6 @@ export default function useClientFilters(
   
     // Formats the filters before sending to the parent component
     const formatFilters = useCallback((filters: Partial<ClientOptionsDto>) => {
-      console.log('=== FORMATTING FILTERS ===');
-      console.log('Input filters:', filters);
-      
       const filtersToApply: Partial<ClientOptionsDto> = {};
 
       if (filters.search && filters.search.trim() !== "") {
@@ -111,21 +110,25 @@ export default function useClientFilters(
       return filtersToApply;
     }, []);
   
-    // Applies the updated filters, sending to the parent component
+    /**
+     * Applies the updated filters, sending to the parent component.
+     * @returns {void}
+     */
     const applyFilters = useCallback(() => {
       console.log('=== APPLYING FILTERS ===');
       console.log('Local filters before formatting:', localFilters);
       
       const formatted = formatFilters(localFilters);
       console.log('Formatted filters:', formatted);
-      
-      console.log('=== END APPLYING FILTERS ===');
+
       onFiltersChange(formatted);
     }, [localFilters, onFiltersChange, formatFilters]);
   
-    // Clears all filters
+    /**
+     * Clears all filters.
+     * @returns {void}
+     */
     const clearFilters = useCallback(() => {
-      console.log('=== CLEARING ALL FILTERS ===');
       console.log('Local filters before clearing:', localFilters);
       
       // Set local filters to default
@@ -140,15 +143,18 @@ export default function useClientFilters(
       };
       
       console.log('Sending cleared filters to parent:', clearedFilters);
-      console.log('=== END CLEARING ALL FILTERS ===');
       
       onFiltersChange(clearedFilters);
     }, [onFiltersChange]);
   
-    // Remove specific filter (field can be from where or main)
+    /**
+     * Removes a specific filter.
+     * @param {keyof ClientOptionsDto | keyof ClientOptionsDto["where"]} field - The field to remove.
+     * @param {boolean} isWhereFilter - Whether the filter is a where filter.
+     * @returns {void}
+     */
     const removeFilter = useCallback(
       (field: keyof ClientOptionsDto | keyof ClientOptionsDto["where"], isWhereFilter = false) => {
-        console.log('=== REMOVING FILTER ===');
         console.log('Field:', field, 'isWhereFilter:', isWhereFilter);
         console.log('Current local filters:', localFilters);
         
@@ -175,14 +181,19 @@ export default function useClientFilters(
         // Format and send the updated filters immediately
         const formatted = formatFilters(updatedFilters);
         console.log('Sending updated filters after removal:', formatted);
-        console.log('=== END REMOVING FILTER ===');
         
         onFiltersChange(formatted);
       },
       [localFilters, onFiltersChange, formatFilters]
     );
   
-    // Modifies specific field
+    /**
+     * Handles the change of a filter.
+     * @param {keyof ClientOptionsDto | keyof ClientOptionsDto["where"]} field - The field to change.
+     * @param {string} value - The value to change.
+     * @param {boolean} isWhereFilter - Whether the filter is a where filter.
+     * @returns {void}
+     */
     const handleFilterChange = useCallback(
       (field: keyof ClientOptionsDto | keyof ClientOptionsDto["where"], value: string, isWhereFilter = false) => {
         setLocalFilters((prev) => {
@@ -205,7 +216,12 @@ export default function useClientFilters(
       []
     );
   
-    // Checks if there are active filters to show conditional UI
+    /**
+     * Checks if there are active filters to show conditional UI.
+     * @returns {boolean} - Whether there are active filters.
+     * @returns {boolean} - Whether there are active filters.
+     * @returns {boolean} - Whether there are active filters.
+     */
     const hasActiveFilters = useCallback(() => {
       const { search, sort, orderBy, where } = localFilters;
       if (search && search.trim() !== "") return true;
@@ -215,7 +231,12 @@ export default function useClientFilters(
       return false;
     }, [localFilters]);
   
-    // Counts the number of active filters
+    /**
+     * Counts the number of active filters.
+     * @returns {number} - The number of active filters.
+     * @returns {number} - The number of active filters.
+     * @returns {number} - The number of active filters.
+     */
     const getActiveFiltersCount = useCallback(() => {
       let count = 0;
       const { search, sort, orderBy, where } = localFilters;

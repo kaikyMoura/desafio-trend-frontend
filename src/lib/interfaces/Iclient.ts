@@ -25,6 +25,22 @@ export interface IClient {
     updatedAt: Date;
 }
 
+/**
+ * ClientFilterDto interface
+ * @description Interface for the client filter object
+ * @property {string} name - The name of the client
+ * @property {string} email - The email of the client
+ * @property {string} phone - The phone of the client
+ * @property {string} cnpj - The cnpj of the client
+ * @property {string} sector - The sector of the client
+ * @property {string} cep - The cep of the client
+ * @property {string} address - The address of the client
+ * @property {string} number - The number of the client
+ * @property {string} neighborhood - The neighborhood of the client
+ * @property {string} city - The city of the client
+ * @property {string} state - The state of the client
+ * @property {string} complement - The complement of the client
+ */
 export interface ClientFilterDto {
   name?: string;
   email?: string;
@@ -40,6 +56,16 @@ export interface ClientFilterDto {
   complement?: string;
 }
 
+/**
+ * ClientOptionsDto interface
+ * @description Interface for the client options object
+ * @property {ClientFilterDto} where - The where of the client
+ * @property {number} page - The page of the client
+ * @property {number} limit - The limit of the client
+ * @property {string} search - The search of the client
+ * @property {string} sort - The sort of the client
+ * @property {string} orderBy - The orderBy of the client
+ */
 export interface ClientOptionsDto {
   where?: ClientFilterDto;
   page?: number;
